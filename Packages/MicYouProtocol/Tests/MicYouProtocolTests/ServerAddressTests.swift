@@ -28,4 +28,15 @@ import Testing
         #expect(ServerAddress(parsing: "host", defaultPort: 70000) == nil)
         #expect(ServerAddress(parsing: "host", defaultPort: 0) == nil)
     }
+
+    @Test func detectsExplicitPortInAddressText() {
+        #expect(ServerAddress.explicitPort(in: "192.168.1.5:9000") == 9000)
+        #expect(ServerAddress.explicitPort(in: "[fe80::1]:7000") == 7000)
+        #expect(ServerAddress.explicitPort(in: "192.168.1.5") == nil)
+        #expect(ServerAddress.explicitPort(in: "fe80::1") == nil)
+        #expect(ServerAddress.explicitPort(in: "[fe80::1]") == nil)
+        #expect(ServerAddress.explicitPort(in: ":9000") == nil)
+        #expect(ServerAddress.explicitPort(in: "192.168.1.5:0") == nil)
+        #expect(ServerAddress.explicitPort(in: "192.168.1.5:70000") == nil)
+    }
 }
