@@ -18,10 +18,10 @@ let widgetEntryPoint: [LinkerSetting] = [
     .unsafeFlags(["-Xlinker", "-u", "-Xlinker", "_main"]),
 ]
 
-// Release builds leave out local symbols and debug info, which take more than half of the
-// binary. Crash reports then show addresses for app frames, debug builds keep their symbols
+// Release builds strip debug info to keep binaries small while preserving function symbols
+// so TestFlight crash reports stay readable without a separate symbolication pipeline
 let stripSymbols: [LinkerSetting] = [
-    .unsafeFlags(["-Xlinker", "-x", "-Xlinker", "-S"], .when(configuration: .release)),
+    .unsafeFlags(["-Xlinker", "-S"], .when(configuration: .release)),
 ]
 
 // Tools/appintents-metadata.py reads the conformances the compiler records in .swiftconstvalues.

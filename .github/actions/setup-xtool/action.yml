@@ -3,10 +3,10 @@ description: Selects the newest stable Xcode, installs a pinned xtool and restor
 inputs:
   xtool-version:
     description: xtool release to install
-    default: "1.21.0"
+    default: "1.26.0"
   xtool-sha256:
     description: SHA-256 of that release's xtool.app.zip
-    default: "33bb2ef12de3f2acfb5eb8385fca0de9df3a982862ec067185a59e8ae18b64e8"
+    default: "19f1a14f029c3df798c9b203779c67cfb87eafe6191ad89fa8d8f2155da28329"
   min-sdk-major:
     description: Oldest iOS SDK major version allowed, Liquid Glass needs 26
     default: "26"
