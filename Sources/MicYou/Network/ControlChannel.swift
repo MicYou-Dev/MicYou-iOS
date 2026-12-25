@@ -218,7 +218,7 @@ final class ControlChannel: @unchecked Sendable {
         inFlight += frame.count
         connection.send(content: frame, completion: .contentProcessed { [weak self] error in
             guard let self else { return }
-            self.inFlight -= frame.count
+            self.inFlight = max(0, self.inFlight - frame.count)
             if let error { self.finish(.from(error)) }
         })
     }
@@ -248,12 +248,16 @@ final class ControlChannel: @unchecked Sendable {
         guard !isFinished else { return }
         isFinished = true
         isReady = false
+        inFlight = 0
         timeout?.cancel()
+        timeout = nil
         watchdog?.cancel()
+        watchdog = nil
         listener?.cancel()
         listener = nil
         connection?.stateUpdateHandler = nil
         connection?.cancel()
+        connection = nil
         if let error {
             log.error("Control connection failed: \(String(describing: error), privacy: .public)")
             onEvent(.failed(error))

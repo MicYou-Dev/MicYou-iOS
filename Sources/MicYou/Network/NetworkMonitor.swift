@@ -32,6 +32,10 @@ final class NetworkMonitor {
         monitor.start(queue: DispatchQueue(label: "com.chouchiu.micyou.network", qos: .utility))
     }
 
+    deinit {
+        monitor.cancel()
+    }
+
     func warns(overUSB: Bool) -> Bool {
         status.needsWarning(overUSB: overUSB) && dismissed != status
     }

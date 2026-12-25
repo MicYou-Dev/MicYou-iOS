@@ -22,11 +22,21 @@ enum LogExport {
         }
         let title = "Log since launch, times in \(LogFormatter.utcOffset(of: .current, at: now))"
         let text = ([header, "", title, ""] + (lines.isEmpty ? ["(no entries)"] : lines)).joined(separator: "\n") + "\n"
+        removePreviousExports()
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("MicYou \(fileDate.string(from: now))")
             .appendingPathExtension("txt")
         try text.write(to: url, atomically: true, encoding: .utf8)
         return url
+    }
+
+    private static func removePreviousExports() {
+        let manager = FileManager.default
+        let temp = manager.temporaryDirectory
+        guard let files = try? manager.contentsOfDirectory(at: temp, includingPropertiesForKeys: nil) else { return }
+        for file in files where file.lastPathComponent.hasPrefix("MicYou ") && file.pathExtension == "txt" {
+            try? manager.removeItem(at: file)
+        }
     }
 
     /// The process also holds the logs of every system framework it uses, far more than the app's own

@@ -66,10 +66,13 @@ final class OpusEncoder {
     }
 
     private func encodeFrame(_ chunk: Data) throws -> Data? {
-        guard let dst = input.int16ChannelData?[0] else { return nil }
-        chunk.withUnsafeBytes { raw in
-            _ = memcpy(dst, raw.baseAddress!, chunk.count)
+        guard !chunk.isEmpty, let dst = input.int16ChannelData?[0] else { return nil }
+        let copied = chunk.withUnsafeBytes { raw -> Bool in
+            guard let base = raw.baseAddress else { return false }
+            _ = memcpy(dst, base, chunk.count)
+            return true
         }
+        guard copied else { return nil }
         input.frameLength = framesPerPacket
 
         var error: NSError?

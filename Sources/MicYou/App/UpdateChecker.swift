@@ -21,6 +21,7 @@ final class UpdateChecker {
 
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private let log = Logger.micyou("update")
+    @ObservationIgnored private var checkTask: Task<Void, Never>?
     private nonisolated static let api = URL(string: "https://api.github.com/repos/MicYou-Dev/MicYou-iOS/releases/latest")!
 
     init(settings: AppSettings) {
@@ -48,19 +49,23 @@ final class UpdateChecker {
         guard state != .checking, let current = AppVersion(Diagnostics.version) else { return }
         state = .checking
         let userAgent = "MicYou-iOS/\(current)"
-        Task {
+        checkTask?.cancel()
+        checkTask = Task { [weak self] in
+            defer { self?.checkTask = nil }
             do {
                 let release = try await Self.latestRelease(userAgent: userAgent)
-                settings.lastUpdateCheck = .now
+                guard !Task.isCancelled, let self else { return }
+                self.settings.lastUpdateCheck = .now
                 if release.isNewer(than: current) {
-                    log.info("Version \(release.version.description, privacy: .public) is available, running \(current.description, privacy: .public)")
-                    state = .available(release)
+                    self.log.info("Version \(release.version.description, privacy: .public) is available, running \(current.description, privacy: .public)")
+                    self.state = .available(release)
                 } else {
-                    state = .upToDate
+                    self.state = .upToDate
                 }
             } catch {
-                log.error("Update check failed: \(String(describing: error), privacy: .public)")
-                state = .failed
+                guard !Task.isCancelled, let self else { return }
+                self.log.error("Update check failed: \(String(describing: error), privacy: .public)")
+                self.state = .failed
             }
         }
     }

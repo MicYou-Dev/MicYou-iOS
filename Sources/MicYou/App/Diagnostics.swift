@@ -13,6 +13,22 @@ enum Diagnostics {
     /// "MicYou 1.2.0 (345)"
     static var appVersion: String { "MicYou \(version) (\(build))" }
 
+    /// Sideload, TestFlight or App Store, detected from bundle receipt and embedded profile
+    static let distribution: AppDistribution = {
+        let hasProfile = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision") != nil
+        let receipt = Bundle.main.appStoreReceiptURL?.lastPathComponent
+        #if DEBUG
+        let isDebug = true
+        #else
+        let isDebug = false
+        #endif
+        return AppDistribution.detect(
+            hasProvisioningProfile: hasProfile,
+            receiptLastPathComponent: receipt,
+            isDebug: isDebug
+        )
+    }()
+
     /// App, system and device on one line, for reports that do not need the settings
     @MainActor
     static var summary: String {
@@ -33,8 +49,13 @@ enum Diagnostics {
         }
         // The port type rather than the port name, Bluetooth names often carry the owner's name
         let input = AVAudioSession.sharedInstance().currentRoute.inputs.first?.portType.rawValue ?? "none"
+        let channel: String = switch distribution {
+        case .sideload: ""
+        case .testFlight: ", TestFlight"
+        case .appStore: ", App Store"
+        }
         var lines = [
-            "\(appVersion)\(hasExtensions ? "" : ", without extensions")",
+            "\(appVersion)\(channel)\(hasExtensions ? "" : ", without extensions")",
             "\(device.systemName) \(device.systemVersion), \(machine)",
             "Language: \(Locale.preferredLanguages.first ?? "?")",
             "Connection: \(selection), \(phase(model.phase))\(model.captureStatus == .running ? "" : ", microphone interrupted")",
@@ -42,8 +63,8 @@ enum Diagnostics {
             "Audio: \(codec), \(settings.sampleRate) Hz, \(settings.stereo ? "stereo" : "mono")",
             "Microphone: \(input), choice \(settings.input.anonymized), gain +\(Int(settings.inputGainDB)) dB, voice processing \(onOff(settings.voiceProcessing)), high quality Bluetooth \(onOff(settings.highQualityBluetooth)), push to talk \(onOff(settings.pushToTalk))",
         ]
-        if case .failed(let message) = model.phase {
-            lines.append("Last error: \(message)")
+        if case .failed(let failure) = model.phase {
+            lines.append("Last error: \(failure.message)")
         }
         return lines.joined(separator: "\n")
     }

@@ -14,6 +14,7 @@ final class AppSettings {
     static let sampleRates = [48000, 44100, 16000]
     static let opusBitrates = [32000, 64000, 96000, 128000]
     static let inputGainRange = 0.0...24.0
+    static let defaultInputGainDB = 6.0
     static let recentHostLimit = 5
 
     private enum Key: String {
@@ -64,33 +65,36 @@ final class AppSettings {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         func load<T>(_ key: Key) -> T? { defaults.object(forKey: key.rawValue) as? T }
+        func loadBool(_ key: Key) -> Bool? {
+            defaults.object(forKey: key.rawValue) != nil ? defaults.bool(forKey: key.rawValue) : nil
+        }
         host = load(.host) ?? ""
         port = load(.port) ?? Int(MicYouWire.defaultPort)
         transport = load(.transport).flatMap(TransportMode.init) ?? .tcpUDP
         codec = load(.codec).flatMap(CodecChoice.init) ?? .opus
         opusBitrate = load(.opusBitrate) ?? 64000
         sampleRate = load(.sampleRate) ?? 48000
-        stereo = load(.stereo) ?? false
-        voiceProcessing = load(.voiceProcessing) ?? false
-        inputGainDB = load(.inputGainDB) ?? 6
+        stereo = loadBool(.stereo) ?? false
+        voiceProcessing = loadBool(.voiceProcessing) ?? false
+        inputGainDB = load(.inputGainDB) ?? Self.defaultInputGainDB
         input = load(.input).map(InputPreference.init(storageValue:)) ?? .automatic
-        fecEnabled = load(.fecEnabled) ?? true
-        autoReconnect = load(.autoReconnect) ?? true
-        autoConnect = load(.autoConnect) ?? false
-        pushToTalk = load(.pushToTalk) ?? false
-        keepScreenOn = load(.keepScreenOn) ?? false
-        liveActivity = load(.liveActivity) ?? true
+        fecEnabled = loadBool(.fecEnabled) ?? true
+        autoReconnect = loadBool(.autoReconnect) ?? true
+        autoConnect = loadBool(.autoConnect) ?? false
+        pushToTalk = loadBool(.pushToTalk) ?? false
+        keepScreenOn = loadBool(.keepScreenOn) ?? false
+        liveActivity = loadBool(.liveActivity) ?? true
         let hosts: [String] = load(.recentHosts) ?? []
         let service: String? = load(.lastServiceName)
         recentHosts = hosts
         lastServiceName = service
-        usbSelected = load(.usbSelected) ?? false
+        usbSelected = loadBool(.usbSelected) ?? false
         // Anyone who connected before this sheet existed has already found their way
         let hasConnected = !hosts.isEmpty || service != nil
-        welcomeShown = load(.welcomeShown) ?? hasConnected
-        tourShown = load(.tourShown) ?? hasConnected
-        highQualityBluetooth = load(.highQualityBluetooth) ?? true
-        autoCheckUpdates = load(.autoCheckUpdates) ?? true
+        welcomeShown = loadBool(.welcomeShown) ?? hasConnected
+        tourShown = loadBool(.tourShown) ?? hasConnected
+        highQualityBluetooth = loadBool(.highQualityBluetooth) ?? true
+        autoCheckUpdates = loadBool(.autoCheckUpdates) ?? true
         lastUpdateCheck = load(.lastUpdateCheck)
         dismissedUpdate = load(.dismissedUpdate)
     }
@@ -122,10 +126,25 @@ final class AppSettings {
         tourShown = false
     }
 
-    func rememberHost(_ host: String) {
-        var hosts = recentHosts.filter { $0 != host }
-        hosts.insert(host, at: 0)
+    func rememberAddress(_ address: ServerAddress) {
+        let entry = RecentHosts.entry(for: address)
+        var hosts = recentHosts.filter { $0 != entry }
+        hosts.insert(entry, at: 0)
         recentHosts = Array(hosts.prefix(Self.recentHostLimit))
+    }
+
+    /// Restores host and port fields from a remembered entry in the recent list
+    func applyRecentHost(_ entry: String) {
+        if let parts = RecentHosts.split(entry) {
+            host = parts.host
+            port = parts.port
+        } else {
+            host = entry
+        }
+    }
+
+    func matchesRecentHost(_ entry: String) -> Bool {
+        RecentHosts.matches(entry, host: host, port: port)
     }
 
     func forgetHosts(at offsets: IndexSet) {

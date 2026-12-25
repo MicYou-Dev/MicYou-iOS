@@ -80,15 +80,15 @@ final class StreamSession: @unchecked Sendable {
 
     /// Fed from the capture thread with PCM in the configured rate and channel count
     func push(_ pcm: Data) {
-        queue.async { [self] in
+        queue.async { [weak self] in
             // Finishing clears ready, so nothing is sent after the session ended
-            guard ready, !muted else { return }
-            for payload in encode(pcm) {
+            guard let self, self.ready, !self.muted else { return }
+            for payload in self.encode(pcm) {
                 let now = Int64(Date().timeIntervalSince1970 * 1000)
-                for packet in sequencer.packets(for: payload, format: format, timestamp: now) {
-                    deliver(.audio(packet))
+                for packet in self.sequencer.packets(for: payload, format: self.format, timestamp: now) {
+                    self.deliver(.audio(packet))
                 }
-                bytesThisSecond += payload.count
+                self.bytesThisSecond += payload.count
             }
         }
     }
@@ -215,8 +215,11 @@ final class StreamSession: @unchecked Sendable {
         finished = true
         ready = false
         statsTimer?.cancel()
+        statsTimer = nil
         control?.cancel()
+        control = nil
         udp?.cancel()
+        udp = nil
         if let error { onEvent(.failed(error)) }
     }
 }
