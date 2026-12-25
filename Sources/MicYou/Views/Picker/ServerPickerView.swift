@@ -12,6 +12,9 @@ struct ServerPickerView: View {
     @FocusState private var focus: ManualField?
     /// The address or port was typed into since the sheet opened or a row was picked
     @State private var editedManual = false
+    /// Prevents `onDisappear` from overriding an explicit pick if `onChange` fires on the dismissal frame
+    @State private var dismissedByPick = false
+    @State private var pickCount = 0
 
     var body: some View {
         NavigationStack {
@@ -43,23 +46,35 @@ struct ServerPickerView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L10n.Common.done) { dismiss() }
                 }
-                // The number pad has no return key
+                // The number pad has no return key, and confirming directly from the keyboard saves a tap
                 ToolbarItemGroup(placement: .keyboard) {
+                    if settings.manualTarget != nil {
+                        Button(L10n.Home.useAddress) {
+                            focus = nil
+                            pick(.manual)
+                        }
+                        .fontWeight(.semibold)
+                    }
                     Spacer()
                     Button(L10n.Common.done) { focus = nil }
                 }
             }
         }
         .presentationDragIndicator(.visible)
+        .sensoryFeedback(.selection, trigger: pickCount)
         // Closing the sheet after typing an address uses it, as Use Address would
         .onDisappear {
-            if editedManual && settings.manualTarget != nil { model.selection = .manual }
+            if !dismissedByPick && editedManual && settings.manualTarget != nil {
+                model.selection = .manual
+            }
         }
     }
 
     private func pick(_ selection: ServerSelection) {
         model.selection = selection
         editedManual = false
+        dismissedByPick = true
+        pickCount += 1
         dismiss()
     }
 }
@@ -97,6 +112,7 @@ private struct ChoiceRow: View {
 
 private struct NearbySection: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
     let pick: (ServerSelection) -> Void
 
     var body: some View {
@@ -113,7 +129,7 @@ private struct NearbySection: View {
                     Label(L10n.Home.localNetworkDenied, systemImage: "network.slash")
                     Button(L10n.Common.openSettings) {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
-                            UIApplication.shared.open(url)
+                            openURL(url)
                         }
                     }
                 }
@@ -172,16 +188,29 @@ private struct ManualSection: View {
         @Bindable var settings = settings
         Section {
             LabeledContent(L10n.Home.address) {
-                TextField(L10n.Home.addressPlaceholder, text: $settings.host)
-                    .keyboardType(.numbersAndPunctuation)
-                    .textContentType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
-                    .submitLabel(.next)
-                    .focused(focus, equals: .address)
-                    .onSubmit { focus.wrappedValue = .port }
+                HStack(spacing: 8) {
+                    TextField(L10n.Home.addressPlaceholder, text: $settings.host)
+                        .keyboardType(.numbersAndPunctuation)
+                        .textContentType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .multilineTextAlignment(.trailing)
+                        .monospacedDigit()
+                        .submitLabel(.next)
+                        .focused(focus, equals: .address)
+                        .onSubmit { focus.wrappedValue = .port }
+                    if !settings.host.isEmpty {
+                        Button {
+                            settings.host = ""
+                            focus.wrappedValue = .address
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.tertiary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L10n.Home.clearAddress)
+                    }
+                }
             }
             LabeledContent(L10n.Home.port) {
                 TextField(String(MicYouWire.defaultPort), value: $settings.port, format: .number.grouping(.never))
@@ -190,6 +219,8 @@ private struct ManualSection: View {
                     .monospacedDigit()
                     .focused(focus, equals: .port)
             }
+            .disabled(explicitPort != nil)
+            .opacity(explicitPort != nil ? 0.45 : 1)
             Button {
                 pick(.manual)
             } label: {
@@ -197,7 +228,7 @@ private struct ManualSection: View {
                     Text(L10n.Home.useAddress)
                     Spacer()
                     // A remembered address carries the check in the recent list instead
-                    if isSelected && !settings.recentHosts.contains(settings.typedHost) {
+                    if isSelected && !settings.recentHosts.contains(where: { settings.matchesRecentHost($0) }) {
                         Image(systemName: "checkmark")
                             .fontWeight(.semibold)
                     }
@@ -210,10 +241,16 @@ private struct ManualSection: View {
             if settings.manualInputInvalid {
                 Text(L10n.Home.manualInvalid)
                     .foregroundStyle(.red)
+            } else if let explicitPort {
+                Text(L10n.Home.manualPortOverridden(Int(explicitPort)))
             } else {
                 Text(L10n.Home.manualHint(port: Int(MicYouWire.defaultPort)))
             }
         }
+    }
+
+    private var explicitPort: UInt16? {
+        ServerAddress.explicitPort(in: settings.host)
     }
 
     private var isSelected: Bool {
@@ -221,7 +258,7 @@ private struct ManualSection: View {
     }
 }
 
-/// Addresses used before, tapping one uses it again and swiping removes it
+/// Addresses used before, tapping one uses it again (with its custom port) and swiping removes it
 private struct RecentSection: View {
     @Environment(AppModel.self) private var model
     @Environment(AppSettings.self) private var settings
@@ -231,8 +268,12 @@ private struct RecentSection: View {
         if !settings.recentHosts.isEmpty {
             Section(L10n.Home.recentAddresses) {
                 ForEach(settings.recentHosts, id: \.self) { host in
-                    ChoiceRow(title: host, systemImage: "network", isSelected: model.selection == .manual && settings.typedHost == host) {
-                        settings.host = host
+                    ChoiceRow(
+                        title: host,
+                        systemImage: "network",
+                        isSelected: model.selection == .manual && settings.matchesRecentHost(host)
+                    ) {
+                        settings.applyRecentHost(host)
                         pick(.manual)
                     }
                 }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import MicYouCore
 import MicYouShared
 import SwiftUI
 
@@ -211,22 +212,7 @@ private struct LicenseTextView: View {
     }
 }
 
-/// One paragraph of a plain text license, which wraps its lines at about 76 columns
-private struct LicenseParagraph: Identifiable, Sendable {
-    enum Style: Sendable {
-        /// Centered title lines such as the GPL heading, kept as they are
-        case heading
-        /// Numbered section titles
-        case section
-        /// Indented examples, joined but kept indented
-        case indented
-        case body
-    }
-
-    let id: Int
-    let text: String
-    let style: Style
-
+private extension LicenseParagraph {
     @ViewBuilder
     var view: some View {
         switch style {
@@ -247,42 +233,6 @@ private struct LicenseParagraph: Identifiable, Sendable {
         case .body:
             Text(text)
                 .font(.footnote)
-        }
-    }
-
-    static func parse(_ text: String) -> [LicenseParagraph] {
-        var blocks: [[Substring]] = [[]]
-        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
-            if line.allSatisfy(\.isWhitespace) {
-                if !(blocks.last?.isEmpty ?? true) { blocks.append([]) }
-            } else {
-                blocks[blocks.count - 1].append(line)
-            }
-        }
-        return blocks.filter { !$0.isEmpty }.enumerated().map { index, lines in
-            let indents = lines.map { $0.prefix { $0 == " " }.count }
-            // The GPL puts two spaces after a sentence, which looks like a gap once reflowed
-            let trimmed = lines.map { $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ".  ", with: ". ") }
-            if indents.allSatisfy({ $0 >= 10 }) {
-                return LicenseParagraph(id: index, text: trimmed.joined(separator: "\n"), style: .heading)
-            }
-            // Numbered section titles of the GPL such as "0. Definitions."
-            if trimmed.count == 1, trimmed[0].count < 48, trimmed[0].first?.isNumber == true {
-                return LicenseParagraph(id: index, text: trimmed[0], style: .section)
-            }
-            // Short lines such as a name above its copyright line were broken on purpose
-            if trimmed.allSatisfy({ $0.count < 48 }) {
-                return LicenseParagraph(id: index, text: trimmed.joined(separator: "\n"), style: .body)
-            }
-            if indents.allSatisfy({ $0 >= 4 }) {
-                return LicenseParagraph(id: index, text: trimmed.joined(separator: " "), style: .indented)
-            }
-            // A list item keeps its first line, the indented lines under it read as one sentence
-            if trimmed[0].hasPrefix("- ") && trimmed.count > 1 {
-                let rest = trimmed.dropFirst().joined(separator: " ")
-                return LicenseParagraph(id: index, text: "\(trimmed[0])\n\(rest)", style: .body)
-            }
-            return LicenseParagraph(id: index, text: trimmed.joined(separator: " "), style: .body)
         }
     }
 }

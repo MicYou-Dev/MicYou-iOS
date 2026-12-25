@@ -9,7 +9,7 @@ import SwiftUI
 // The cross-import overlay is not applied automatically when building on Linux
 import _Translation_SwiftUI
 
-/// The changes in a new release, with a button to its page where the IPA files are
+/// The changes in a new release, with a button to its page or TestFlight depending on distribution
 /// The notes are written in English, the system translator turns them into the app's language in place
 struct ReleaseNotesView: View {
     let release: AppRelease
@@ -52,27 +52,7 @@ struct ReleaseNotesView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 12) {
-                    Text(L10n.Home.updateText)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                    Button {
-                        openURL(release.page)
-                    } label: {
-                        Text(L10n.Home.downloadUpdate)
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                    }
-                    .glassProminentButtonStyle()
-                    .controlSize(.large)
-                    .buttonBorderShape(.capsule)
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-                .background(.bar)
+                actionBar
             }
             .navigationTitle(L10n.Home.updateNotesTitle(release.version.description))
             .navigationBarTitleDisplayMode(.inline)
@@ -90,9 +70,39 @@ struct ReleaseNotesView: View {
             .notesTranslation(requests: translationRequests, target: Self.targetLanguage) { translator in
                 await translate(with: translator)
             }
-            .animation(Motion.state, value: showsTranslation)
+            .adaptiveAnimation(value: showsTranslation)
         }
         .presentationDetents([.medium, .large])
+    }
+
+    @ViewBuilder
+    private var actionBar: some View {
+        if Diagnostics.distribution.usesExternalDownload {
+            footerBar(description: L10n.Home.updateText, buttonTitle: L10n.Home.downloadUpdate, url: release.page)
+        } else if Diagnostics.distribution.isTestFlight {
+            footerBar(description: L10n.Home.updateTestFlightText, buttonTitle: L10n.Home.openTestFlight, url: ProjectLinks.testFlight)
+        }
+    }
+
+    private func footerBar(description: String, buttonTitle: String, url: URL) -> some View {
+        VStack(spacing: 12) {
+            Text(description)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Button {
+                openURL(url)
+            } label: {
+                Text(buttonTitle)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+            }
+            .glassProminentButtonStyle()
+            .controlSize(.large)
+            .buttonBorderShape(.capsule)
+        }
+        .floatingActionBar()
     }
 
     private func text(at index: Int) -> String {
@@ -201,7 +211,7 @@ private struct ThanksCard: View {
         .tint(.pink)
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.pink.opacity(0.12), in: .rect(cornerRadius: 16))
+        .background(Color.pink.opacity(0.12), in: .rect(cornerRadius: SurfaceMetrics.tileRadius))
         .accessibilityElement(children: .contain)
     }
 }
@@ -265,9 +275,16 @@ extension View {
 }
 
 extension AppRelease {
-    /// Its notes in the sheet that `releaseNotesSheet` presents, or the release page when it has none
+    /// Shows the notes sheet when available; for sideload builds without notes, opens GitHub Releases,
+    /// while TestFlight opens TestFlight instead of an external IPA download page
     @MainActor
     func show(notes sheet: Binding<AppRelease?>, openURL: OpenURLAction) {
-        if notes != nil { sheet.wrappedValue = self } else { openURL(page) }
+        if notes != nil {
+            sheet.wrappedValue = self
+        } else if Diagnostics.distribution.usesExternalDownload {
+            openURL(page)
+        } else if Diagnostics.distribution.isTestFlight {
+            openURL(ProjectLinks.testFlight)
+        }
     }
 }

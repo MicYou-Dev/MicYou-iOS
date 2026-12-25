@@ -29,6 +29,8 @@ enum TourStep: Int, CaseIterable {
     /// Round controls get a round spotlight, cards one that follows their corners
     var isRound: Bool { self == .connect || self == .settings }
 
+    var previous: TourStep? { TourStep(rawValue: rawValue - 1) }
+
     var next: TourStep? { TourStep(rawValue: rawValue + 1) }
 }
 
@@ -57,8 +59,6 @@ struct TourOverlay: View {
 
     /// Room between the control and the edge of the spotlight
     private static let padding: CGFloat = 8
-    /// Corner radius of the cards on the home screen
-    private static let cardRadius: CGFloat = 22
     /// Widest the explanation card gets
     private static let cardWidth: CGFloat = 400
     /// Room between the card and the screen edges
@@ -68,7 +68,7 @@ struct TourOverlay: View {
         GeometryReader { proxy in
             if let step, let anchor = anchors[step] {
                 let rect = proxy[anchor].insetBy(dx: -Self.padding, dy: -Self.padding)
-                let radius = step.isRound ? min(rect.width, rect.height) / 2 : Self.cardRadius + Self.padding
+                let radius = step.isRound ? min(rect.width, rect.height) / 2 : SurfaceMetrics.cardRadius + Self.padding
                 // The card goes on whichever side of the spotlight has more room
                 let below = proxy.size.height - rect.maxY >= rect.minY
                 // Centered under the control as far as the screen allows, which matters with two columns on iPad
@@ -97,14 +97,20 @@ struct TourOverlay: View {
             }
         }
         .ignoresSafeArea()
+        .sensoryFeedback(.selection, trigger: step)
     }
 
     private func card(_ step: TourStep, shift: CGFloat) -> some View {
-        TourCard(step: step, skip: finish, advance: advance)
+        TourCard(step: step, skip: finish, retreat: retreat, advance: advance)
             .frame(maxWidth: Self.cardWidth)
             .offset(x: shift)
             .id(step)
-            .transition(.opacity)
+            .adaptiveTransition(.opacity.combined(with: .scale(scale: 0.97)))
+    }
+
+    private func retreat() {
+        guard let previous = step?.previous else { return }
+        withAnimation(reduceMotion ? nil : Motion.slide) { step = previous }
     }
 
     private func advance() {
@@ -120,7 +126,12 @@ private struct Spotlight: View {
     let cornerRadius: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var pulse = false
+
+    private var shouldAnimate: Bool {
+        scenePhase == .active && !reduceMotion
+    }
 
     var body: some View {
         ZStack {
@@ -137,9 +148,12 @@ private struct Spotlight: View {
                 .position(x: rect.midX, y: rect.midY)
                 .allowsHitTesting(false)
         }
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { pulse = true }
+        .onChange(of: shouldAnimate, initial: true) { _, active in
+            if active {
+                withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { pulse = true }
+            } else {
+                withAnimation(reduceMotion ? nil : Motion.exit) { pulse = false }
+            }
         }
     }
 
@@ -153,6 +167,7 @@ private struct Spotlight: View {
 private struct TourCard: View {
     let step: TourStep
     let skip: () -> Void
+    let retreat: () -> Void
     let advance: () -> Void
 
     @AccessibilityFocusState private var focused: Bool
@@ -177,8 +192,23 @@ private struct TourCard: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack {
+            HStack(spacing: 12) {
+                HStack(spacing: 5) {
+                    ForEach(TourStep.allCases, id: \.self) { item in
+                        Capsule()
+                            .fill(item == step ? AnyShapeStyle(.tint) : AnyShapeStyle(.fill.secondary))
+                            .frame(width: item == step ? 16 : 6, height: 6)
+                    }
+                }
+                .adaptiveAnimation(value: step)
+                .accessibilityHidden(true)
+
                 Spacer()
+                if step.previous != nil {
+                    Button(L10n.Tour.previous, action: retreat)
+                        .font(.subheadline)
+                        .buttonStyle(.borderless)
+                }
                 Button(action: advance) {
                     Text(step.next == nil ? L10n.Common.done : L10n.Tour.next)
                         .font(.subheadline.weight(.semibold))
@@ -187,7 +217,7 @@ private struct TourCard: View {
                 .glassProminentButtonStyle()
                 .buttonBorderShape(.capsule)
             }
-            .padding(.top, 2)
+            .padding(.top, 4)
         }
         .padding(18)
         .glassSurface(in: .rect(cornerRadius: 24, style: .continuous), interactive: false, fallback: .regularMaterial)

@@ -7,7 +7,9 @@ import SwiftUI
 /// with the quick start guide and FAQ on the website for the details
 struct WelcomeView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var iconSize = 84
+    @State private var appeared = false
 
     var body: some View {
         ScrollView {
@@ -23,20 +25,24 @@ struct WelcomeView: View {
                         .foregroundStyle(.secondary)
                 }
                 .multilineTextAlignment(.center)
+                .welcomeEntrance(appeared: appeared, delay: 0, reduceMotion: reduceMotion)
 
                 VStack(alignment: .leading, spacing: 26) {
                     WelcomeStep(
                         systemImage: "desktopcomputer", color: .indigo,
                         title: L10n.Welcome.desktopTitle, text: L10n.Welcome.desktopText
                     )
+                    .welcomeEntrance(appeared: appeared, delay: 0.06, reduceMotion: reduceMotion)
                     WelcomeStep(
                         systemImage: "wifi", color: .blue,
                         title: L10n.Welcome.networkTitle, text: L10n.Welcome.networkText
                     )
+                    .welcomeEntrance(appeared: appeared, delay: 0.12, reduceMotion: reduceMotion)
                     WelcomeStep(
                         systemImage: "waveform", color: .orange,
                         title: L10n.Welcome.appsTitle, text: L10n.Welcome.appsText
                     )
+                    .welcomeEntrance(appeared: appeared, delay: 0.18, reduceMotion: reduceMotion)
                 }
             }
             .padding(.horizontal, 32)
@@ -45,6 +51,7 @@ struct WelcomeView: View {
             .frame(maxWidth: Self.maxWidth)
             .frame(maxWidth: .infinity)
         }
+        .onAppear { appeared = true }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 14) {
@@ -64,13 +71,7 @@ struct WelcomeView: View {
                 .controlSize(.large)
                 .buttonBorderShape(.capsule)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
-            .padding(.bottom, 8)
-            // As wide as the steps above, not the whole sheet on iPad
-            .frame(maxWidth: Self.maxWidth)
-            .frame(maxWidth: .infinity)
-            .background(.bar)
+            .floatingActionBar(maxWidth: Self.maxWidth)
         }
         .welcomeSheetSizing()
     }
@@ -89,6 +90,13 @@ private extension View {
         } else {
             self
         }
+    }
+
+    /// Staggered reveal on appear, skipped immediately when Reduce Motion is enabled
+    func welcomeEntrance(appeared: Bool, delay: Double, reduceMotion: Bool) -> some View {
+        opacity(reduceMotion || appeared ? 1 : 0)
+            .offset(y: reduceMotion || appeared ? 0 : 12)
+            .animation(reduceMotion ? nil : Motion.entrance.delay(delay), value: appeared)
     }
 }
 
