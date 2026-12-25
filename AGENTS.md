@@ -48,7 +48,7 @@ python3 Tools/mock_receiver.py --mdns --toggle-mute 5   # fake desktop receiver,
 ### Modules (see `Package.swift`)
 
 - `MicYouProtocol` (separate package under `Packages/`): hand-written protobuf codec (`ProtoWire.swift`, no third-party deps), TCP `MicY` / UDP `MicU` framing, `AudioSequencer` numbering and XOR FEC, manual address parsing; upstream definition in `Proto/network.proto`
-- `MicYouCore` (separate package under `Packages/`, depends on `MicYouProtocol`): transport and codec choices, presets, `StreamOptions`, `ReconnectPolicy`, `SampleProcessor` and `PeakLimiter`, `GainAdvisor`, `MeterBallistics`, `InputPreference`, Bonjour display names
+- `MicYouCore` (separate package under `Packages/`, depends on `MicYouProtocol`): transport and codec choices, presets, `StreamOptions`, `ReconnectPolicy`, `SampleProcessor` (`AudioLevel` mono/stereo) and `PeakLimiter`, `GainAdvisor`, `MeterBallistics`, `LinkHealth`, `AppDistribution`, `RecentHosts`, `InputPreference`, Bonjour display names
 - `MicYouShared`: `L10n`, `DeepLink`, `StreamActivityAttributes`, shared by the app and the widget
 - `MicYou`: the app; `MicYouWidget`: Live Activity, Dynamic Island, Home and Lock Screen widget, Control Center buttons
 - The widget shares no storage with the app and there is no App Group; widget, Control Center and Live Activity buttons perform the intents in `MicYouShared/StreamIntents.swift`, which the system always runs in the app process through `IntentActions.handler` → `AppModel.handle(_:)`: stop and mute are `LiveActivityIntent`s run in the background, connecting uses `openAppWhenRun` because iOS refuses to activate the microphone from the background (tried `AudioRecordingIntent`, fails with `'!int'`); Lock Screen widgets, quick actions and `micyou://` links go through `DeepLink` → `AppModel.handle(_:)`
@@ -59,13 +59,14 @@ python3 Tools/mock_receiver.py --mdns --toggle-mute 5   # fake desktop receiver,
 
 - On connect, `AppSettings.streamConfig` freezes settings into a `StreamConfig` (endpoint plus `StreamOptions`) for the session; changes made while streaming apply to the next connection, or right away through `AppModel.restart()` ("Reconnect Now to Apply" in Settings). Input gain and the microphone choice apply immediately
 - A remembered Bonjour computer connects through `NWEndpoint.service` built from its instance name, without waiting for the browser, so Shortcuts, links and connect on open work right after launch
-- `AudioCapture` reports interruptions (calls, other apps) and failed restarts to `AppModel.captureStatus`; the connection stays up meanwhile and capture is retried when the interruption ends or the app returns to the foreground
+- `AudioCapture` (`AudioCapture.swift`, `+Session`, `+Engine`) creates a fresh `AVAudioEngine` per start/restart, configures preferred input/polar pattern before activating the session, installs the tap with `format: nil` and rebuilds `AVAudioConverter` on format changes to avoid `-10868` `IOFormatsChanged` crashes; reports interruptions and failed restarts to `AppModel.captureStatus` while the connection stays up
 - `ControlChannel` handles the handshake, heartbeats, two-way mute sync and the desktop's once-a-second link stats, and treats 5 seconds without a `ping` as a disconnect; when the TCP send backlog exceeds 128 KiB new audio packets are dropped
 - USB (`StreamLink.usb`): usbmuxd only lets the computer connect, so `ControlChannel` listens on loopback and runs the normal client handshake once the desktop in USB mode connects; audio is forced to TCP-only (`StreamOptions.overUSB`)
 
 ### Threading
 
 - `@MainActor`: `AppModel`, `AppSettings`, `ServerBrowser`, `LiveActivityController` and all views
+- `AppModel` is split by concern (`AppModel.swift`, `+Connection`, `+Audio`, `+SideEffects`); failures transition atomically via `fail(_:)` carrying `ConnectionFailure` with optional recovery actions (such as opening Settings on denied microphone or Local Network access)
 - Potentially blocking calls (activating `AVAudioSession`, loading converters, `Activity.request`) must **not** run on the main thread, they drop frames in the connect animation
 - `AudioCapture` has its own serial capture queue; the audio callback thread and the capture queue only exchange state through locks
 - Each `StreamSession` has one serial queue running its `ControlChannel`, UDP connection, Opus encoder and reconnect timer

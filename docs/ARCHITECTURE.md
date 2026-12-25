@@ -5,7 +5,7 @@
 | 模块 | 内容 | 依赖 |
 | --- | --- | --- |
 | `MicYouProtocol` | protobuf 编解码、TCP / UDP 分帧、音频包编号与 FEC、手动地址解析，纯 Foundation 实现 | 无 |
-| `MicYouCore` | 传输与编码选项、预设、`StreamOptions`、重连策略、采样处理与限幅、电平表动态、输入偏好，纯 Foundation 实现 | `MicYouProtocol` |
+| `MicYouCore` | 传输与编码选项、预设、`StreamOptions`、重连策略、采样处理与立体声电平、采样率自适应限幅、电平表动态、增益建议、链路健康评级、时长格式化、许可文本解析、分发渠道识别、带端口历史地址、输入偏好，纯 Foundation 实现 | `MicYouProtocol` |
 | `MicYouShared` | 多语言文案 `L10n`、`DeepLink`、实时活动定义 `StreamActivityAttributes` | 无 |
 | `MicYou` | 主应用 | `MicYouProtocol`、`MicYouCore`、`MicYouShared` |
 | `MicYouWidget` | 锁屏实时活动、灵动岛、主屏幕与锁屏小组件、控制中心按钮（iOS 18 起） | `MicYouShared` |
@@ -29,7 +29,7 @@ AVAudioEngine 输入 tap（音频线程，约 20 ms 一块）
 
 选中的是 Bonjour 搜到的电脑时，连接直接用实例名构造 `NWEndpoint.service`，交给 `NWConnection` 自己解析，不等 `NWBrowser` 的搜索结果。这样从快捷指令、链接冷启动，或开启“打开时自动连接”时，App 刚启动也能立刻连上；解析失败会提示找不到电脑。
 
-电脑选择器里，最近用过的地址单独成组，点按即选用，左滑可删除。在地址栏输入了有效地址后，直接点“完成”或下滑关闭选择器也会改用这个地址，不必再点“使用此地址”。
+电脑选择器里，最近用过的地址单独成组，点按即选用（通过 `RecentHosts` 同时保留与还原非默认端口），左滑可删除。在地址栏输入了有效地址后，直接点“完成”、键盘栏“使用此地址”或下滑关闭选择器也会改用这个地址。
 
 ## 麦克风中断与输入选择
 
@@ -92,7 +92,7 @@ idle -> connecting -> streaming <-> reconnecting(n)
 
 - `UpdateChecker` 与安卓端、桌面端一样从 GitHub Releases 获取最新版本：先请求 `releases/latest` API，失败或被限流（每个 IP 每小时 60 次）时改为对 `github.com/.../releases/latest` 发 `HEAD` 请求，从跳转后的地址里解析标签。
 - 版本比较、响应解析和“每天最多一次”的间隔放在 `MicYouCore` 的 `AppUpdate.swift`，可在 Linux 上测试；`Protocol-2.0.0-1` 这类非应用版本的标签会被忽略。
-- 开启“自动检查更新”（默认开启）时，App 回到前台会按间隔检查；发现新版本后首页空闲时显示提示卡片，关闭后同一版本不再提示。侧载的 App 无法自行安装更新，所以只打开对应的发布页。
+- 开启“自动检查更新”（默认开启）时，App 回到前台会按间隔检查；发现新版本后首页空闲时显示提示卡片，关闭后同一版本不再提示。`Diagnostics.distribution` 通过内嵌描述文件与收据名区分侧载、TestFlight 和 App Store：侧载版打开 GitHub 发布页下载新 IPA，TestFlight 版展示更新日志并引导在 TestFlight 内更新。
 - 点首页卡片的“查看”或关于页的下载按钮时，先弹出 `ReleaseNotesView` 展示更新日志，底部按钮再跳转发布页。`ReleaseNotes` 把 API 返回的 `body` 拆成标题、列表项和段落，并去掉 `release.yml` 写入的 “Files” 段；只剩一个标题（“Changes”）时也一并省略。列表项开头的 `feat:`、`fix:` 等提交类型会拆出来，用 App 自己的本地化文案显示成彩色标签。“Acknowledgements”（或 “Thanks”）段的内容拆成单独的致谢块，视图把它们合成一张粉色卡片放在最上面，标题换成 App 自己的“致谢”文案。行内的代码、强调和链接交给视图里的 `AttributedString(markdown:)` 渲染。走网页跳转兜底时拿不到正文，仍直接打开发布页。
 - iOS 18 起且 App 语言不是英文时，sheet 左上角有“翻译”按钮，通过 Translation 框架的 `translationTask` 把每条描述原地译成 App 语言，可切回原文；提交类型标签不参与翻译。`translationTask` 只在 iOS 18 存在，所以放在私有的 `NotesTranslation` 修饰器里，视图只拿到一个“翻译一段字符串”的函数，iOS 17 上不加修饰器也不显示按钮。在 Linux 上构建时跨模块 overlay 不会自动生效，需要显式 `import _Translation_SwiftUI`，并用 `@preconcurrency import Translation` 绕过 `TranslationSession` 不是 `Sendable` 的检查。
 
@@ -109,13 +109,15 @@ idle -> connecting -> streaming <-> reconnecting(n)
 
 ## 动效
 
-- 动画时长与曲线统一放在 `Views/Common/Motion.swift` 的 `Motion` 中（如 `swap`、`notice`、`bottomBar`），不在各个视图里手写 `.smooth` 或时长。
-- 视图出现和消失统一用 `adaptiveTransition` / `adaptiveAnimation`。系统开启“减弱动态效果”时会自动退化为淡入淡出或直接切换，重连进度条的呼吸动画这类循环动效则会直接关掉。
+- 动画时长与曲线统一放在 `Views/Common/Motion.swift` 的 `Motion` 中（如 `swap`、`notice`、`bottomBar`、`pulse`、`halo`、`entrance`），不在各个视图里手写 `.smooth` 或时长。
+- 视图出现、消失与状态变化统一用 `adaptiveTransition` / `adaptiveAnimation`。系统开启“减弱动态效果”时会自动退化为淡入淡出或直接切换，主按钮呼吸光晕、连接/重连脉动与引导光环等循环动效在后台或开启减弱动态效果时都会自动停用。
 - 两个主状态界面切换时，离开的一侧在 0.15 秒内先淡出，进入的一侧稍后再淡入，避免两层半透明液态玻璃长时间叠在一起。
+- 主按钮背景光晕使用纯双层径向渐变绘制，避免每帧离屏高斯模糊开销。
 - 带状态的玻璃按钮（静音、预设、主连接按钮）统一用 `glassSurface` 只改 `tint` 颜色，保持同一个底层视图；不要在两种 `buttonStyle` 之间切换，否则视图会被直接替换而没有过渡动画。
 - 不要对玻璃视图用 `blurReplace` 这类滤镜转场，会触发离屏渲染。
-- 电平表最多按 60 Hz 重绘，指针和峰值都回落静止后会自动暂停 `TimelineView`。
-- 触感反馈集中在 `HomeView`：开始和停止传输时轻触，断线重连时发警告振动，连接失败时发错误振动。
+- 电平表最多按 60 Hz 重绘，指针和峰值都回落静止后会自动暂停 `TimelineView`；立体声模式下刻度自动对齐 `L`/`R` 标签偏移，浅色模式下黄色区间加深为高对比度琥珀色。
+- 黑屏模式（`DimOverlay`）默认附带低亮防烧屏漂移静音按钮；开启“按住说话”时隐藏该按钮以防误触。
+- 触感反馈集中在状态节点与关键操作（开始/停止/重连/失败、黑屏切换、静音与按住说话、服务器选择、预设与重连应用、增益边界与建议应用、新手引导步进）。
 
 ## 文案与本地化
 
