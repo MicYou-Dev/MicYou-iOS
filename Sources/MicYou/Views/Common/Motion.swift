@@ -8,10 +8,22 @@ enum Motion {
     static let screen: Animation = .smooth(duration: 0.4)
     /// Changes inside a screen: phase, mute, notices, list rows
     static let state: Animation = .smooth(duration: 0.3)
+    /// Quick indicator changes such as clip badges
+    static let quick: Animation = .easeOut(duration: 0.2)
     /// Leaving content clears out quickly so two layers of glass are never half visible at once
     static let exit: Animation = .easeOut(duration: 0.15)
     /// Controls sliding in from an edge
     static let slide: Animation = .spring(duration: 0.45, bounce: 0.12)
+    /// Staggered onboarding elements settling in
+    static let entrance: Animation = .spring(duration: 0.5, bounce: 0.08)
+    /// Repeating pulse for connecting and reconnecting progress
+    static let pulse: Animation = .easeInOut(duration: 0.8)
+    /// Slow ambient breathing behind the primary connect button
+    static let halo: Animation = .easeInOut(duration: 2.6)
+    /// OLED burn-in protection drift on the dim overlay
+    static let drift: Animation = .easeInOut(duration: 2.0)
+    /// Gentle fade for temporary hints on the dim overlay
+    static let hintFade: Animation = .easeOut(duration: 1.0)
 }
 
 extension AnyTransition {

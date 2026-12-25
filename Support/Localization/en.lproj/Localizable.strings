@@ -41,6 +41,7 @@
 "status.format" = "Format";
 "status.bitrate" = "Bitrate";
 "status.input-level" = "Input Level";
+"status.clip" = "CLIP";
 "status.transport" = "Transport";
 "status.fec" = "FEC";
 "status.latency" = "Latency";
@@ -68,8 +69,10 @@
 "home.manual.port" = "Port";
 "home.manual.recent" = "Recent Addresses";
 "home.manual.hint" = "Enter the IP address shown in MicYou on your computer (default port %@). You can also enter address:port.";
+"home.manual.port-overridden" = "Using port %@ from the address field.";
 "home.manual.invalid" = "Invalid address or port. The port must be between 1 and 65535.";
 "home.manual.use" = "Use This Address";
+"home.manual.clear" = "Clear Address";
 "home.usb.header" = "Wired";
 "home.usb.name" = "USB Cable";
 "home.usb.subtitle" = "USB mode on the computer";
@@ -78,10 +81,13 @@
 "home.target.none" = "No Computer Selected";
 "home.target.change" = "Change";
 "home.choose" = "Choose Computer";
+"home.tap-to-start" = "Tap to Start";
 "home.hint" = "Tap to start streaming. You can lock the screen or switch apps afterwards.";
 "home.format" = "Format";
 "home.update.title" = "Version %@ Is Available";
 "home.update.text" = "Download the new IPA and sideload it the same way as before.";
+"home.update.testflight-text" = "Update to the latest build in TestFlight when it is available.";
+"home.update.open-testflight" = "Open TestFlight";
 "home.network.cellular" = "Not on Wi-Fi";
 "home.network.offline" = "No Network Connection";
 "home.network.text" = "MicYou reaches the computer over the local network. Join the same Wi-Fi as the computer, or connect with a USB cable.";
@@ -136,6 +142,7 @@
 "settings.microphone" = "Microphone";
 "settings.input" = "Input";
 "settings.input-gain" = "Input Gain";
+"settings.input-gain.reset" = "Reset";
 "settings.voice-processing" = "Voice Processing";
 "settings.voice-processing.detail" = "Echo cancellation, noise reduction and auto gain for speech. Mono only, turn off for music.";
 "settings.bluetooth-hq" = "High Quality Bluetooth";
@@ -169,6 +176,8 @@
 "about.export-logs" = "Export Logs";
 "about.preparing-logs" = "Preparing Logs…";
 "about.export-logs.detail" = "Since MicYou was opened, attach to a report";
+"about.export-logs.failed-title" = "Unable to Export Logs";
+"about.export-logs.failed-message" = "Could not read the application logs. Please try again later.";
 "about.feedback.footer" = "Opens a public GitHub issue prefilled with the app version, iOS version, device model, and current settings. IP addresses and personal information are never included.";
 "about.community" = "Community";
 "about.qq" = "QQ Group";
@@ -189,9 +198,11 @@
 "about.updates.latest" = "You have the latest version";
 "about.updates.failed" = "Could not reach GitHub, try again later";
 "about.updates.download" = "Download Version %@";
+"about.updates.view" = "View Version %@";
 "about.updates.auto" = "Check Automatically";
 "about.updates.auto.detail" = "Looks for a new release when MicYou opens, at most once a day.";
 "about.updates.footer" = "Updates come from GitHub Releases. Sideload the new IPA the same way you installed this one.";
+"about.updates.testflight-footer" = "Updates are delivered through TestFlight. Version checks also show what's new in the latest release.";
 "about.acknowledgements" = "Licenses and Acknowledgements";
 "about.license" = "GNU General Public License v3.0";
 "about.notice" = "Copyright Notice";
@@ -210,6 +221,7 @@
 
 "tour.progress" = "%1$lld/%2$lld";
 "tour.skip" = "Skip";
+"tour.previous" = "Back";
 "tour.next" = "Next";
 "tour.computer.title" = "Choose a Computer";
 "tour.computer.text" = "Tap here to find computers on the same Wi-Fi, enter an IP address, or choose the USB cable.";
@@ -278,6 +290,6 @@
 "input.unavailable" = "Disconnected Device";
 
 "dim.button" = "Black Screen";
-"dim.wake" = "Tap anywhere to wake";
+"dim.wake" = "Double tap anywhere to wake";
 
 "menu.stream" = "Stream";

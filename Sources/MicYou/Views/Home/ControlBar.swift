@@ -38,7 +38,7 @@ struct ControlBar: View {
                 disconnectButton(compact: false)
             }
         }
-        .animation(Motion.state, value: settings.pushToTalk)
+        .adaptiveAnimation(value: settings.pushToTalk)
     }
 
     private var muteButton: some View {
@@ -59,7 +59,7 @@ struct ControlBar: View {
         .accessibilityLabel(model.isMuted ? L10n.Common.unmute : L10n.Common.mute)
         .accessibilityAddTraits(model.isMuted ? .isSelected : [])
         .sensoryFeedback(.selection, trigger: model.isMuted)
-        .animation(Motion.state, value: model.isMuted)
+        .adaptiveAnimation(value: model.isMuted)
     }
 
     private func disconnectButton(compact: Bool) -> some View {
@@ -84,7 +84,7 @@ struct ControlBar: View {
         }
         .buttonStyle(.surface)
         .accessibilityLabel(model.phase == .streaming ? L10n.Common.disconnect : L10n.Common.cancel)
-        .animation(Motion.state, value: model.phase == .streaming)
+        .adaptiveAnimation(value: model.phase == .streaming)
     }
 }
 
@@ -92,16 +92,22 @@ struct ControlBar: View {
 /// A plain view with a gesture rather than a button, a button only reports the tap once it is released
 private struct TalkButton: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Resets when the touch ends and also when the system cancels it, for example for a call or Control Center
     @GestureState private var isHeld = false
 
     var body: some View {
         Label(isTalking ? L10n.Status.talking : L10n.Common.holdToTalk, systemImage: isTalking ? "mic.fill" : "mic.slash.fill")
             .font(.headline)
-            .contentTransition(.symbolEffect(.replace))
+            .contentTransition(.magicReplace)
             .foregroundStyle(isTalking ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
             .frame(maxWidth: .infinity, minHeight: 56)
             .glassSurface(in: .capsule, tint: isTalking ? .green : nil, fallback: .fill.secondary)
+            .overlay {
+                Capsule()
+                    .strokeBorder(isTalking ? Color.white.opacity(0.28) : Color.clear, lineWidth: 1.5)
+            }
+            .scaleEffect(isHeld && !reduceMotion ? 0.98 : 1)
             .contentShape(.capsule)
             .gesture(
                 // onEnded is skipped for a cancelled touch, which would leave the microphone open
@@ -111,7 +117,8 @@ private struct TalkButton: View {
             .onChange(of: isHeld) { _, held in model.setMuted(!held) }
             .sensoryFeedback(.impact(weight: .medium), trigger: isHeld) { _, held in held }
             .sensoryFeedback(.impact(weight: .light), trigger: isHeld) { _, held in !held }
-            .animation(Motion.state, value: isTalking)
+            .adaptiveAnimation(value: isTalking)
+            .adaptiveAnimation(Motion.quick, value: isHeld)
             // Holding is hard with VoiceOver, a double tap toggles instead
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(isTalking ? L10n.Status.talking : L10n.Common.holdToTalk)

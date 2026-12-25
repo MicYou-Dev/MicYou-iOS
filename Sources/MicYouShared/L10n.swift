@@ -76,6 +76,7 @@ public enum L10n {
         public static var formatLabel: String { string("status.format") }
         public static var bitrate: String { string("status.bitrate") }
         public static var inputLevel: String { string("status.input-level") }
+        public static var clip: String { string("status.clip") }
         public static var transport: String { string("status.transport") }
         /// Short form of forward error correction for the stats tile
         public static var fec: String { string("status.fec") }
@@ -106,8 +107,10 @@ public enum L10n {
         public static var port: String { string("home.manual.port") }
         public static var recentAddresses: String { string("home.manual.recent") }
         public static func manualHint(port: Int) -> String { format("home.manual.hint", String(port)) }
+        public static func manualPortOverridden(_ port: Int) -> String { format("home.manual.port-overridden", String(port)) }
         public static var manualInvalid: String { string("home.manual.invalid") }
         public static var useAddress: String { string("home.manual.use") }
+        public static var clearAddress: String { string("home.manual.clear") }
         public static var usbHeader: String { string("home.usb.header") }
         public static var usbName: String { string("home.usb.name") }
         public static var usbSubtitle: String { string("home.usb.subtitle") }
@@ -116,6 +119,7 @@ public enum L10n {
         public static var noTarget: String { string("home.target.none") }
         public static var change: String { string("home.target.change") }
         public static var chooseComputer: String { string("home.choose") }
+        public static var tapToStart: String { string("home.tap-to-start") }
         public static var hint: String { string("home.hint") }
         public static var formatHeader: String { string("home.format") }
         public static var notOnWiFi: String { string("home.network.cellular") }
@@ -124,6 +128,8 @@ public enum L10n {
         public static var useUSB: String { string("home.network.use-usb") }
         public static func updateTitle(_ version: String) -> String { format("home.update.title", version) }
         public static var updateText: String { string("home.update.text") }
+        public static var updateTestFlightText: String { string("home.update.testflight-text") }
+        public static var openTestFlight: String { string("home.update.open-testflight") }
         public static var viewUpdate: String { string("home.update.view") }
         public static func updateNotesTitle(_ version: String) -> String { format("home.update.notes", version) }
         public static var downloadUpdate: String { string("home.update.download") }
@@ -176,6 +182,7 @@ public enum L10n {
         public static var microphone: String { string("settings.microphone") }
         public static var input: String { string("settings.input") }
         public static var inputGain: String { string("settings.input-gain") }
+        public static var resetInputGain: String { string("settings.input-gain.reset") }
         public static var voiceProcessing: String { string("settings.voice-processing") }
         public static var voiceProcessingDetail: String { string("settings.voice-processing.detail") }
         public static var highQualityBluetooth: String { string("settings.bluetooth-hq") }
@@ -212,6 +219,8 @@ public enum L10n {
         public static var exportLogs: String { string("about.export-logs") }
         public static var preparingLogs: String { string("about.preparing-logs") }
         public static var exportLogsDetail: String { string("about.export-logs.detail") }
+        public static var exportLogsFailedTitle: String { string("about.export-logs.failed-title") }
+        public static var exportLogsFailedMessage: String { string("about.export-logs.failed-message") }
         public static var feedbackFooter: String { string("about.feedback.footer") }
         public static var community: String { string("about.community") }
         public static var qqGroup: String { string("about.qq") }
@@ -232,9 +241,11 @@ public enum L10n {
         public static var upToDate: String { string("about.updates.latest") }
         public static var updateCheckFailed: String { string("about.updates.failed") }
         public static func downloadVersion(_ version: String) -> String { format("about.updates.download", version) }
+        public static func viewVersion(_ version: String) -> String { format("about.updates.view", version) }
         public static var autoCheckUpdates: String { string("about.updates.auto") }
         public static var autoCheckUpdatesDetail: String { string("about.updates.auto.detail") }
         public static var updatesFooter: String { string("about.updates.footer") }
+        public static var updatesTestFlightFooter: String { string("about.updates.testflight-footer") }
         public static var acknowledgements: String { string("about.acknowledgements") }
         public static var license: String { string("about.license") }
         public static var notice: String { string("about.notice") }
@@ -259,6 +270,7 @@ public enum L10n {
         /// For example "2/4"
         public static func progress(_ step: Int, of total: Int) -> String { format("tour.progress", step, total) }
         public static var skip: String { string("tour.skip") }
+        public static var previous: String { string("tour.previous") }
         public static var next: String { string("tour.next") }
         public static var computerTitle: String { string("tour.computer.title") }
         public static var computerText: String { string("tour.computer.text") }

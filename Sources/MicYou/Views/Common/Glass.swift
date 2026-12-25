@@ -2,6 +2,13 @@
 
 import SwiftUI
 
+/// Shared corner radii so cards and tiles stay visually consistent across screens
+enum SurfaceMetrics {
+    static let cardRadius: CGFloat = 22
+    static let tileRadius: CGFloat = 16
+    static let floatingBarRadius: CGFloat = 26
+}
+
 extension ShapeStyle where Self == Color {
     /// Raised surface on the grouped background, the same as a form row
     static var card: Color { Color(.secondarySystemGroupedBackground) }
@@ -27,6 +34,11 @@ extension View {
             buttonStyle(.borderedProminent)
         }
     }
+
+    /// Floating Liquid Glass action bar on iOS 26, edge-to-edge system bar before
+    func floatingActionBar(maxWidth: CGFloat? = nil) -> some View {
+        modifier(FloatingActionBar(maxWidth: maxWidth))
+    }
 }
 
 extension View {
@@ -40,6 +52,31 @@ extension View {
         fallback: some ShapeStyle = .card
     ) -> some View {
         modifier(GlassSurface(shape: shape, tint: tint, interactive: interactive, fallback: AnyShapeStyle(fallback)))
+    }
+}
+
+private struct FloatingActionBar: ViewModifier {
+    let maxWidth: CGFloat?
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content
+                .padding(.horizontal, 18)
+                .padding(.vertical, 14)
+                .frame(maxWidth: maxWidth ?? .infinity)
+                .glassEffect(.regular, in: .rect(cornerRadius: SurfaceMetrics.floatingBarRadius, style: .continuous))
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+                .frame(maxWidth: .infinity)
+        } else {
+            content
+                .padding(.horizontal, 24)
+                .padding(.top, 12)
+                .padding(.bottom, 8)
+                .frame(maxWidth: maxWidth ?? .infinity)
+                .frame(maxWidth: .infinity)
+                .background(.bar)
+        }
     }
 }
 

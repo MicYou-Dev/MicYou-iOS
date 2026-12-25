@@ -41,6 +41,7 @@
 "status.format" = "格式";
 "status.bitrate" = "码率";
 "status.input-level" = "输入电平";
+"status.clip" = "过载";
 "status.transport" = "传输";
 "status.fec" = "纠错";
 "status.latency" = "延迟";
@@ -68,8 +69,10 @@
 "home.manual.port" = "端口";
 "home.manual.recent" = "最近使用的地址";
 "home.manual.hint" = "输入电脑端 MicYou 显示的 IP 地址（默认端口为 %@），也支持直接输入“地址:端口”。";
+"home.manual.port-overridden" = "将使用地址中指定的端口 %@。";
 "home.manual.invalid" = "地址或端口无效，端口范围为 1 到 65535。";
 "home.manual.use" = "使用此地址";
+"home.manual.clear" = "清除地址";
 "home.usb.header" = "有线连接";
 "home.usb.name" = "USB 数据线";
 "home.usb.subtitle" = "电脑端选择 USB 模式";
@@ -78,10 +81,13 @@
 "home.target.none" = "未选择电脑";
 "home.target.change" = "更换";
 "home.choose" = "选择电脑";
+"home.tap-to-start" = "点击开始";
 "home.hint" = "轻点开始传输，连接后可锁屏或切到后台运行。";
 "home.format" = "传输格式";
 "home.update.title" = "发现新版本 %@";
 "home.update.text" = "下载新的 IPA 后，按原来的方式重新侧载即可更新。";
+"home.update.testflight-text" = "新构建就绪后，可在 TestFlight 中更新。";
+"home.update.open-testflight" = "打开 TestFlight";
 "home.network.cellular" = "未连接 Wi-Fi";
 "home.network.offline" = "没有网络连接";
 "home.network.text" = "MicYou 通过局域网连接电脑。请连接与电脑相同的 Wi-Fi，或改用 USB 数据线。";
@@ -136,6 +142,7 @@
 "settings.microphone" = "麦克风";
 "settings.input" = "输入设备";
 "settings.input-gain" = "输入增益";
+"settings.input-gain.reset" = "重置";
 "settings.voice-processing" = "人声处理";
 "settings.voice-processing.detail" = "回声消除、降噪与自动增益，适合说话；仅单声道，传输音乐时建议关闭。";
 "settings.bluetooth-hq" = "蓝牙高音质录音";
@@ -169,6 +176,8 @@
 "about.export-logs" = "导出日志";
 "about.preparing-logs" = "正在准备日志…";
 "about.export-logs.detail" = "本次打开以来的日志，可附在问题反馈中";
+"about.export-logs.failed-title" = "无法导出日志";
+"about.export-logs.failed-message" = "未能读取应用日志，请稍后再试。";
 "about.feedback.footer" = "将在 GitHub 上创建公开的 Issue，并自动填入应用版本、系统版本、设备型号及当前设置，不包含 IP 地址等个人隐私信息。";
 "about.community" = "社区";
 "about.qq" = "QQ 群";
@@ -189,9 +198,11 @@
 "about.updates.latest" = "已是最新版本";
 "about.updates.failed" = "无法连接 GitHub，请稍后再试";
 "about.updates.download" = "下载 %@ 版本";
+"about.updates.view" = "查看 %@ 版本";
 "about.updates.auto" = "自动检查更新";
 "about.updates.auto.detail" = "打开 MicYou 时检查新版本，每天最多一次。";
 "about.updates.footer" = "新版本从 GitHub Releases 下载，按安装当前版本的方式重新侧载即可。";
+"about.updates.testflight-footer" = "新版本通过 TestFlight 推送，检查更新也会展示最新版本的更新内容。";
 "about.acknowledgements" = "开源许可与致谢";
 "about.license" = "GNU 通用公共许可证 v3.0";
 "about.notice" = "版权声明";
@@ -210,6 +221,7 @@
 
 "tour.progress" = "%1$lld/%2$lld";
 "tour.skip" = "跳过";
+"tour.previous" = "上一步";
 "tour.next" = "下一步";
 "tour.computer.title" = "选择电脑";
 "tour.computer.text" = "轻点此处查找同一 Wi-Fi 下的电脑，也可以手动输入 IP 地址或选择 USB 数据线。";
@@ -278,6 +290,6 @@
 "input.unavailable" = "未连接的设备";
 
 "dim.button" = "黑屏模式";
-"dim.wake" = "轻点任意位置唤醒";
+"dim.wake" = "轻点两下空白处唤醒";
 
 "menu.stream" = "传输";

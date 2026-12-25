@@ -52,27 +52,28 @@ struct HomeView: View {
                     .adaptiveTransition(.bottomBar)
             }
         }
-        .animation(Motion.screen, value: model.isActive)
+        .adaptiveAnimation(Motion.screen, value: model.isActive)
         .background(Color(.systemGroupedBackground))
         // Rotating changes the size, stereo capture follows the new orientation
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { _ in
             model.orientationChanged()
         }
         .sensoryFeedback(trigger: model.phase, Self.feedback)
+        .sensoryFeedback(.impact(weight: .light), trigger: model.isDimmed)
         .overlay {
             if model.isDimmed {
                 DimOverlay()
                     .transition(.opacity)
             }
         }
-        .animation(Motion.screen, value: model.isDimmed)
+        .adaptiveAnimation(Motion.screen, value: model.isDimmed)
         .overlayPreferenceValue(TourAnchorKey.self) { anchors in
             if tourStep != nil {
                 TourOverlay(anchors: anchors, step: $tourStep, finish: finishTour)
                     .transition(.opacity)
             }
         }
-        .animation(Motion.state, value: tourStep == nil)
+        .adaptiveAnimation(value: tourStep == nil)
         .task(id: tourReady) {
             guard tourReady else { return }
             // Let the welcome sheet slide away before the screen dims
@@ -204,7 +205,7 @@ struct HomeHeader<Leading: View>: View {
                 }
                 .glassButtonStyle()
                 .buttonBorderShape(.circle)
-                .transition(.opacity.combined(with: .scale(scale: 0.8)))
+                .adaptiveTransition(.opacity.combined(with: .scale(scale: 0.8)))
             }
             Button(action: openSettings) {
                 icon(L10n.Common.settings, systemImage: "gearshape")
