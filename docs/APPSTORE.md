@@ -102,10 +102,10 @@ Actions → **Release** → Run workflow，选 `swiftui` 分支并勾选 “Also
 
 这个 workflow 只负责构建、签名和 TestFlight 上传，**不处理**：
 
-- App Store 截图（6.9"/6.5"）、描述、关键词、支持 URL、隐私政策 URL；
-- 年龄分级、App 隐私标签；
+- App Store 截图（iPhone 6.9" 与 iPad 13"）、描述、关键词、支持 URL、隐私政策 URL；
+- 年龄分级、App 隐私标签、欧盟 DSA 交易者声明；
 - App Store 审核提交；
-- App Store 版本专属代码改动（例如关闭 GitHub 更新提示）。
+- App Store 与 TestFlight 构建会在运行时根据收据与内嵌描述文件自动关闭 GitHub 更新检查与相关界面，无需为上架维护独立代码分支。
 
 这些准备好后，用同一个构建或重新上传一个构建提交审核即可。
 
