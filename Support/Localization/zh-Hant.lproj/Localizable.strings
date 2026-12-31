@@ -61,7 +61,7 @@
 "home.nearby.searching" = "正在尋找電腦…";
 "home.nearby.hint" = "請在電腦上打開 MicYou，並確認兩台裝置連上同一個 Wi-Fi。下拉可重新尋找。";
 "home.nearby.denied" = "請允許 MicYou 存取區域網路，以便尋找區域網路內的電腦。";
-"home.nearby.unavailable" = "目前的執行環境無法自動尋找電腦（例如在 LiveContainer 中執行），請在下方手動輸入電腦的 IP 位址。";
+"home.nearby.unavailable" = "目前的執行環境無法自動尋找電腦，請在下方手動輸入電腦的 IP 位址。";
 "home.nearby.more" = "正在尋找更多電腦…";
 "home.manual.header" = "手動連線";
 "home.manual.address" = "位址";
@@ -86,8 +86,6 @@
 "home.format" = "傳輸格式";
 "home.update.title" = "發現新版本 %@";
 "home.update.text" = "下載新的 IPA 後，依照原本的方式重新側載即可更新。";
-"home.update.testflight-text" = "新版本就緒後，可在 TestFlight 中更新。";
-"home.update.open-testflight" = "打開 TestFlight";
 "home.network.cellular" = "未連接 Wi-Fi";
 "home.network.offline" = "沒有網路連線";
 "home.network.text" = "MicYou 透過區域網路連接電腦。請連接與電腦相同的 Wi-Fi，或改用 USB 傳輸線。";
@@ -198,11 +196,10 @@
 "about.updates.latest" = "已是最新版本";
 "about.updates.failed" = "無法連線 GitHub，請稍後再試";
 "about.updates.download" = "下載 %@ 版本";
-"about.updates.view" = "查看 %@ 版本";
 "about.updates.auto" = "自動檢查更新";
 "about.updates.auto.detail" = "開啟 MicYou 時檢查新版本，每天最多一次。";
 "about.updates.footer" = "新版本從 GitHub Releases 下載，依照安裝目前版本的方式重新側載即可。";
-"about.updates.testflight-footer" = "新版本透過 TestFlight 推送，檢查更新也會顯示最新版本的更新內容。";
+"about.privacy-policy" = "隱私權政策";
 "about.acknowledgements" = "開源授權與致謝";
 "about.license" = "GNU 通用公眾授權條款 v3.0";
 "about.notice" = "版權聲明";

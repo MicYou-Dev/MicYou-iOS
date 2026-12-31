@@ -27,4 +27,8 @@ public enum AppDistribution: Equatable, Sendable {
 
     /// Sideloaded installs link to GitHub Releases for IPA downloads
     public var usesExternalDownload: Bool { self == .sideload }
+
+    /// App Store and TestFlight deliver updates through Apple, and App Review runs with a sandbox receipt
+    /// indistinguishable from TestFlight, so in-app GitHub update checks only run for sideloaded installs
+    public var checksForUpdates: Bool { self == .sideload }
 }

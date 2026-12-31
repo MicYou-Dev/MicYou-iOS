@@ -33,10 +33,13 @@ import Testing
         #expect(AppDistribution.detect(hasProvisioningProfile: false, receiptLastPathComponent: nil) == .sideload)
     }
 
-    @Test func externalDownloadOnlyForSideload() {
+    @Test func externalDownloadAndUpdateChecksOnlyForSideload() {
         #expect(AppDistribution.sideload.usesExternalDownload)
         #expect(!AppDistribution.testFlight.usesExternalDownload)
         #expect(!AppDistribution.appStore.usesExternalDownload)
+        #expect(AppDistribution.sideload.checksForUpdates)
+        #expect(!AppDistribution.testFlight.checksForUpdates)
+        #expect(!AppDistribution.appStore.checksForUpdates)
     }
 }
 

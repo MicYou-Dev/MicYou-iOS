@@ -128,8 +128,6 @@ public enum L10n {
         public static var useUSB: String { string("home.network.use-usb") }
         public static func updateTitle(_ version: String) -> String { format("home.update.title", version) }
         public static var updateText: String { string("home.update.text") }
-        public static var updateTestFlightText: String { string("home.update.testflight-text") }
-        public static var openTestFlight: String { string("home.update.open-testflight") }
         public static var viewUpdate: String { string("home.update.view") }
         public static func updateNotesTitle(_ version: String) -> String { format("home.update.notes", version) }
         public static var downloadUpdate: String { string("home.update.download") }
@@ -241,11 +239,10 @@ public enum L10n {
         public static var upToDate: String { string("about.updates.latest") }
         public static var updateCheckFailed: String { string("about.updates.failed") }
         public static func downloadVersion(_ version: String) -> String { format("about.updates.download", version) }
-        public static func viewVersion(_ version: String) -> String { format("about.updates.view", version) }
         public static var autoCheckUpdates: String { string("about.updates.auto") }
         public static var autoCheckUpdatesDetail: String { string("about.updates.auto.detail") }
         public static var updatesFooter: String { string("about.updates.footer") }
-        public static var updatesTestFlightFooter: String { string("about.updates.testflight-footer") }
+        public static var privacyPolicy: String { string("about.privacy-policy") }
         public static var acknowledgements: String { string("about.acknowledgements") }
         public static var license: String { string("about.license") }
         public static var notice: String { string("about.notice") }

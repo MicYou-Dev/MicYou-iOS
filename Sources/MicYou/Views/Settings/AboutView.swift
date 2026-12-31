@@ -24,7 +24,9 @@ struct AboutView: View {
             }
             .listRowBackground(Color.clear)
 
-            updatesSection
+            if Diagnostics.distribution.checksForUpdates {
+                updatesSection
+            }
 
             Section {
                 LabeledContent(L10n.About.protocolLabel, value: L10n.About.protocolValue)
@@ -140,6 +142,11 @@ struct AboutView: View {
             }
 
             Section {
+                LinkRow(
+                    title: L10n.About.privacyPolicy, detail: "micyou.top",
+                    systemImage: "hand.raised.fill", color: .blue,
+                    url: ProjectLinks.privacyPolicy
+                )
                 NavigationLink {
                     AcknowledgementsView()
                 } label: {
@@ -182,7 +189,7 @@ struct AboutView: View {
                     Spacer(minLength: 8)
                     if updates.state == .checking {
                         ProgressView()
-                    } else if case .available(let release) = updates.state, release.notes == nil, Diagnostics.distribution.usesExternalDownload {
+                    } else if case .available(let release) = updates.state, release.notes == nil {
                         Image(systemName: "arrow.up.right")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.tertiary)
@@ -200,15 +207,13 @@ struct AboutView: View {
         } header: {
             Text(L10n.About.updates)
         } footer: {
-            Text(Diagnostics.distribution.isTestFlight ? L10n.About.updatesTestFlightFooter : L10n.About.updatesFooter)
+            Text(L10n.About.updatesFooter)
         }
     }
 
     private var updateTitle: String {
         if case .available(let release) = model.updates.state {
-            return Diagnostics.distribution.usesExternalDownload
-                ? L10n.About.downloadVersion(release.version.description)
-                : L10n.About.viewVersion(release.version.description)
+            return L10n.About.downloadVersion(release.version.description)
         }
         return L10n.About.releases
     }

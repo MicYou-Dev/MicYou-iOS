@@ -10,10 +10,10 @@ enum ProjectLinks {
     static var website: URL { site("") }
     static var quickStart: URL { site("docs/quick-start") }
     static var faq: URL { site("docs/faq") }
+    static var privacyPolicy: URL { site("docs/privacy") }
     static let qqGroup = URL(string: "https://qm.qq.com/q/V16hPpWPKO")!
     static let qqGroupNumber = "995452107"
     static let telegram = URL(string: "https://t.me/MicYouChannel")!
-    static let testFlight = URL(string: "itms-beta://")!
 
     /// A page on the website in the app's language, which serves English under /en and Traditional Chinese under /zh-TW
     /// The www host directly, the bare domain only redirects there

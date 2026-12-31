@@ -83,9 +83,8 @@ struct IdleView: View {
             }
             .adaptiveTransition(.notice)
         } else if let release = model.updates.notice {
-            let text = Diagnostics.distribution.isTestFlight ? L10n.Home.updateTestFlightText : L10n.Home.updateText
             NoticeCard(
-                title: L10n.Home.updateTitle(release.version.description), text: text, kind: .info,
+                title: L10n.Home.updateTitle(release.version.description), text: L10n.Home.updateText, kind: .info,
                 action: (L10n.Home.viewUpdate, { view(release) })
             ) {
                 withAnimation(reduceMotion ? nil : Motion.state) { model.updates.dismissNotice() }

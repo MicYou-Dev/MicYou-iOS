@@ -61,7 +61,7 @@
 "home.nearby.searching" = "Looking for computers…";
 "home.nearby.hint" = "Open MicYou on your computer and make sure both devices are on the same Wi-Fi network. Pull down to search again.";
 "home.nearby.denied" = "Allow Local Network access so MicYou can find your computer.";
-"home.nearby.unavailable" = "Automatic discovery is unavailable in this environment (for example, inside LiveContainer). Enter your computer's IP address below.";
+"home.nearby.unavailable" = "Automatic discovery is unavailable in this environment. Enter your computer's IP address below.";
 "home.nearby.more" = "Looking for more computers…";
 "home.manual.header" = "Manual Connection";
 "home.manual.address" = "Address";
@@ -86,8 +86,6 @@
 "home.format" = "Format";
 "home.update.title" = "Version %@ Is Available";
 "home.update.text" = "Download the new IPA and sideload it the same way as before.";
-"home.update.testflight-text" = "Update to the latest build in TestFlight when it is available.";
-"home.update.open-testflight" = "Open TestFlight";
 "home.network.cellular" = "Not on Wi-Fi";
 "home.network.offline" = "No Network Connection";
 "home.network.text" = "MicYou reaches the computer over the local network. Join the same Wi-Fi as the computer, or connect with a USB cable.";
@@ -198,11 +196,10 @@
 "about.updates.latest" = "You have the latest version";
 "about.updates.failed" = "Could not reach GitHub, try again later";
 "about.updates.download" = "Download Version %@";
-"about.updates.view" = "View Version %@";
 "about.updates.auto" = "Check Automatically";
 "about.updates.auto.detail" = "Looks for a new release when MicYou opens, at most once a day.";
 "about.updates.footer" = "Updates come from GitHub Releases. Sideload the new IPA the same way you installed this one.";
-"about.updates.testflight-footer" = "Updates are delivered through TestFlight. Version checks also show what's new in the latest release.";
+"about.privacy-policy" = "Privacy Policy";
 "about.acknowledgements" = "Licenses and Acknowledgements";
 "about.license" = "GNU General Public License v3.0";
 "about.notice" = "Copyright Notice";

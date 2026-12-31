@@ -30,7 +30,9 @@ final class UpdateChecker {
 
     /// The release the home screen points at, until it is dismissed
     var notice: AppRelease? {
-        guard case .available(let release) = state, settings.dismissedUpdate != release.version.description else { return nil }
+        guard Diagnostics.distribution.checksForUpdates,
+              case .available(let release) = state,
+              settings.dismissedUpdate != release.version.description else { return nil }
         return release
     }
 
@@ -41,12 +43,16 @@ final class UpdateChecker {
 
     /// On opening the app, at most once a day and only while automatic checks are on
     func checkIfDue() {
-        guard settings.autoCheckUpdates, UpdateSchedule.isDue(lastCheck: settings.lastUpdateCheck) else { return }
+        guard Diagnostics.distribution.checksForUpdates,
+              settings.autoCheckUpdates,
+              UpdateSchedule.isDue(lastCheck: settings.lastUpdateCheck) else { return }
         check()
     }
 
     func check() {
-        guard state != .checking, let current = AppVersion(Diagnostics.version) else { return }
+        guard Diagnostics.distribution.checksForUpdates,
+              state != .checking,
+              let current = AppVersion(Diagnostics.version) else { return }
         state = .checking
         let userAgent = "MicYou-iOS/\(current)"
         checkTask?.cancel()

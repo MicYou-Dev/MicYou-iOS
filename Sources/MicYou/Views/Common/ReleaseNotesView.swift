@@ -9,7 +9,7 @@ import SwiftUI
 // The cross-import overlay is not applied automatically when building on Linux
 import _Translation_SwiftUI
 
-/// The changes in a new release, with a button to its page or TestFlight depending on distribution
+/// The changes in a new release, with a button to its GitHub release page for sideloaded installs
 /// The notes are written in English, the system translator turns them into the app's language in place
 struct ReleaseNotesView: View {
     let release: AppRelease
@@ -79,8 +79,6 @@ struct ReleaseNotesView: View {
     private var actionBar: some View {
         if Diagnostics.distribution.usesExternalDownload {
             footerBar(description: L10n.Home.updateText, buttonTitle: L10n.Home.downloadUpdate, url: release.page)
-        } else if Diagnostics.distribution.isTestFlight {
-            footerBar(description: L10n.Home.updateTestFlightText, buttonTitle: L10n.Home.openTestFlight, url: ProjectLinks.testFlight)
         }
     }
 
@@ -275,16 +273,13 @@ extension View {
 }
 
 extension AppRelease {
-    /// Shows the notes sheet when available; for sideload builds without notes, opens GitHub Releases,
-    /// while TestFlight opens TestFlight instead of an external IPA download page
+    /// Shows the notes sheet when available; for sideloaded builds without notes, opens GitHub Releases
     @MainActor
     func show(notes sheet: Binding<AppRelease?>, openURL: OpenURLAction) {
         if notes != nil {
             sheet.wrappedValue = self
         } else if Diagnostics.distribution.usesExternalDownload {
             openURL(page)
-        } else if Diagnostics.distribution.isTestFlight {
-            openURL(ProjectLinks.testFlight)
         }
     }
 }
